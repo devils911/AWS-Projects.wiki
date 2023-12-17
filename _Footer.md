@@ -139,4 +139,148 @@ This is the application architecture, next we will create an API gateway.
     ]
 }
 ```
+* Name the Policy PowerOfMathDynamoPolicy
+
+10. Update the Lambda function code to write to the DynamoDB table
+* Go to the lambda menu and scroll down to code
+* Past this code in below.
+
+```python
+# import the JSON utility package
+import json
+# import the Python math library
+import math
+
+# import the AWS SDK (for Python the package name is boto3)
+import boto3
+# import two packages to help us with dates and date formatting
+from time import gmtime, strftime
+
+# create a DynamoDB object using the AWS SDK
+dynamodb = boto3.resource('dynamodb')
+# use the DynamoDB object to select our table
+table = dynamodb.Table('PowerOfMathDatabase')
+# store the current time in a human readable format in a variable
+now = strftime("%a, %d %b %Y %H:%M:%S +0000", gmtime())
+
+# define the handler function that the Lambda service will use an entry point
+def lambda_handler(event, context):
+
+# extract the two numbers from the Lambda service's event object
+    mathResult = math.pow(int(event['base']), int(event['exponent']))
+
+# write result and time to the DynamoDB table using the object we instantiated and save response in a variable
+    response = table.put_item(
+        Item={
+            'ID': str(mathResult),
+            'LatestGreetingTime':now
+            })
+
+# return a properly formatted JSON object
+    return {
+    'statusCode': 200,
+    'body': json.dumps('Your result is ' + str(mathResult))
+    }
+```
+
+* Deploy code and test. Result should still be 8 and now if you into Dynambo DB items you will notice that the value is stored in the DynamoDB database.
+* This is our current architecture.
+* Only thing we are missing is AWS amplify is not connected to API Gateway
+
+<img width="906" alt="Screen Shot 2023-12-16 at 5 31 39 PM" src="https://github.com/devils911/AWS-Projects/assets/87582730/a36e1b1f-bf38-48b6-b1aa-f56da4721d73">
+
+11.Update the index.html page to call API Gateway
+* On line 60 update the API gateway ARN. Remember I told you to paste it in your notes.
+12. Invoke the API Gateway endpoint from the index.html page in Amplify
+
+```python
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>To the Power of Math!</title>
+    <!-- Styling for the client UI -->
+    <style>
+    h1 {
+        color: #FFFFFF;
+        font-family: system-ui;
+		margin-left: 20px;
+        }
+	body {
+        background-color: #222629;
+        }
+    label {
+        color: #86C232;
+        font-family: system-ui;
+        font-size: 20px;
+        margin-left: 20px;
+		margin-top: 20px;
+        }
+     button {
+        background-color: #86C232;
+		border-color: #86C232;
+		color: #FFFFFF;
+        font-family: system-ui;
+        font-size: 20px;
+		font-weight: bold;
+        margin-left: 30px;
+		margin-top: 20px;
+		width: 140px;
+        }
+	 input {
+        color: #222629;
+        font-family: system-ui;
+        font-size: 20px;
+        margin-left: 10px;
+		margin-top: 20px;
+		width: 100px;
+        }
+    </style>
+    <script>
+        // callAPI function that takes the base and exponent numbers as parameters
+        var callAPI = (base,exponent)=>{
+            // instantiate a headers object
+            var myHeaders = new Headers();
+            // add content type header to object
+            myHeaders.append("Content-Type", "application/json");
+            // using built in JSON utility package turn object to string and store in a variable
+            var raw = JSON.stringify({"base":base,"exponent":exponent});
+            // create a JSON object with parameters for API call and store in a variable
+            var requestOptions = {
+                method: 'POST',
+                headers: myHeaders,
+                body: raw,
+                redirect: 'follow'
+            };
+            // make API call with parameters and use promises to get response
+            fetch("YOUR API GATEWAY ENDPOINT", requestOptions)
+            .then(response => response.text())
+            .then(result => alert(JSON.parse(result).body))
+            .catch(error => console.log('error', error));
+        }
+    </script>
+</head>
+<body>
+    <h1>TO THE POWER OF MATH!</h1>
+	<form>
+        <label>Base number:</label>
+        <input type="text" id="base">
+        <label>...to the power of:</label>
+        <input type="text" id="exponent">
+        <!-- set button onClick method to call function we defined passing input values as parameters -->
+        <button type="button" onclick="callAPI(document.getElementById('base').value,document.getElementById('exponent').value)">CALCULATE</button>
+    </form>
+</body>
+</html>
+```
+
+13. Re-deploy your index.html page using Amplify
+* Open your AWS Amplify and drag this new Index.html file to Amplify upload page.
+* This connects AWS amplify to ** API gateway**
+* Boom youre done!
+* Now you can calculate calculations on your page. 
+* Make sure to delete you AWS resources.
+
+<img width="412" alt="Screen Shot 2023-12-14 at 5 34 33 PM" src="https://github.com/devils911/AWS-Projects/assets/87582730/bf7f9f02-963e-49b6-b015-abe295ded9f2">
+
 
