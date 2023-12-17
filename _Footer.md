@@ -275,11 +275,11 @@ def lambda_handler(event, context):
 ```
 
 13. Re-deploy your index.html page using Amplify
-* Open your AWS Amplify and drag this new Index.html file to Amplify upload page.
-* This connects AWS amplify to ** API gateway**
+* Open your AWS Amplify and drag this new Index.html file to the Amplify upload page.
+* Click Upload
+* This connects AWS amplify to **API gateway**
 * Boom youre done!
 * Now you can calculate calculations on your page. 
-* Make sure to delete you AWS resources.
 
 <img width="412" alt="Screen Shot 2023-12-14 at 5 34 33 PM" src="https://github.com/devils911/AWS-Projects/assets/87582730/bf7f9f02-963e-49b6-b015-abe295ded9f2">
 
