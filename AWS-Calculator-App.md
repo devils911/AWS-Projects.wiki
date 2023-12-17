@@ -1,1 +1,1 @@
-A basic calculator app deployed on AWS resources.
+A basic calculator app built from scratch deployed on AWS resources.
