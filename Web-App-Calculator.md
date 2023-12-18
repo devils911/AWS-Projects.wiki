@@ -1,0 +1,1 @@
+A simple calculator deployed using AWS resources.
